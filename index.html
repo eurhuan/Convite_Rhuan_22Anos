@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rhuan 2.2 • Convite</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050508;
+      --surface: #0c0c12;
+      --surface-glass: rgba(16, 16, 24, 0.74);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --white: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --purple: #7c3aed;
+      --purple-bright: #a855f7;
+      --blue: #2563eb;
+      --blue-bright: #38bdf8;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Inter", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* =========================================================================
+       CAMADAS DE LISTRAS E VIDRO CANELADO NO FUNDO
+       ========================================================================= */
+    .bg-layers {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .light-beam {
+      position: absolute;
+      width: 140vw;
+      height: 260px;
+      left: -20vw;
+      transform: rotate(-18deg);
+      filter: blur(75px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    .beam-1 {
+      top: 6%;
+      background: linear-gradient(90deg, transparent, var(--purple) 35%, var(--blue) 65%, transparent);
+    }
+
+    .beam-2 {
+      bottom: 8%;
+      background: linear-gradient(90deg, transparent, var(--blue-bright) 30%, var(--purple-bright) 70%, transparent);
+      opacity: 0.25;
+    }
+
+    .bg-pinstripes {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.032) 0px,
+        rgba(255, 255, 255, 0.032) 1px,
+        transparent 1px,
+        transparent 14px
+      );
+    }
+
+    .bg-fluted {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.0) 18px,
+        rgba(0, 0, 0, 0.52) 34px,
+        rgba(124, 58, 237, 0.03) 36px
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .bg-guides {
+      position: absolute;
+      inset: 0;
+      max-width: 960px;
+      margin: 0 auto;
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* =========================================================================
+       FAIXA LISTRADA CINÉTICA NO TOPO (MARQUEE)
+       ========================================================================= */
+    .top-ribbon {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.16), rgba(37, 99, 235, 0.16));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      padding: 10px 0;
+    }
+
+    .top-ribbon::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -55deg,
+        rgba(255, 255, 255, 0.04) 0px,
+        rgba(255, 255, 255, 0.04) 6px,
+        transparent 6px,
+        transparent 16px
+      );
+      pointer-events: none;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 26s linear infinite;
+    }
+
+    .marquee-item {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      padding-right: 28px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .marquee-slash {
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL
+       ========================================================================= */
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: revealUp 0.9s var(--ease) forwards;
+    }
+    .d1 { animation-delay: 0.06s; }
+    .d2 { animation-delay: 0.16s; }
+    .d3 { animation-delay: 0.26s; }
+    .d4 { animation-delay: 0.36s; }
+    .d5 { animation-delay: 0.44s; }
+
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       HERO + PASSE 3D INTERATIVO
+       ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .edition-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--blue-bright);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      box-shadow: 0 0 10px var(--blue-bright);
+    }
+
+    .hero-title {
+      font-size: clamp(2.45rem, 5.4vw, 3.9rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      color: var(--white);
+    }
+
+    .hero-title .accent-gradient {
+      background: linear-gradient(120deg, #ffffff 10%, var(--blue-bright) 55%, var(--purple-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 430px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-desc strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-scroll-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--white);
+      color: #050508;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 14px 24px;
+      border-radius: 999px;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-scroll-confirm:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 36px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-scroll-confirm:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.3s var(--ease);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* PASSE 3D INTERATIVO */
+    .pass-stage {
+      perspective: 1100px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .vip-pass {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, #161623 0%, #09090f 65%, #110c21 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 24px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--ease), box-shadow 0.4s ease;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .pass-stripes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: repeating-linear-gradient(
+        -55deg,
+        var(--blue-bright) 0px,
+        var(--blue-bright) 12px,
+        var(--purple) 12px,
+        var(--purple) 24px,
+        var(--white) 24px,
+        var(--white) 28px
+      );
+    }
+
+    .pass-bg-lines {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.028) 0px,
+        rgba(255, 255, 255, 0.028) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+      pointer-events: none;
+    }
+
+    .pass-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--gx, 50%) var(--gy, 20%),
+        rgba(255, 255, 255, 0.22),
+        rgba(56, 189, 248, 0.14) 25%,
+        rgba(168, 85, 247, 0.12) 45%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .vip-pass:hover .pass-glare {
+      opacity: 1;
+    }
+
+    .pass-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      margin-bottom: 22px;
+    }
+
+    .pass-brand {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .pass-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      color: var(--white);
+      transition: background 0.3s ease;
+    }
+
+    .pass-chip.confirmed {
+      background: #ffffff;
+      color: #050508;
+    }
+
+    .pass-big-age {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .pass-big-age strong {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.55));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pass-big-age span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--blue-bright);
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    .pass-divider {
+      position: relative;
+      z-index: 2;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      margin: 18px 0;
+    }
+
+    .pass-divider::before,
+    .pass-divider::after {
+      content: "";
+      position: absolute;
+      top: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .pass-divider::before { left: -33px; }
+    .pass-divider::after { right: -33px; }
+
+    .pass-meta {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .meta-label {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .barcode-wrap {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .barcode-bars {
+      width: 100%;
+      height: 26px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #050508 0px, #050508 2px,
+        transparent 2px, transparent 4px,
+        #050508 4px, #050508 8px,
+        transparent 8px, transparent 10px,
+        #050508 10px, #050508 11px,
+        transparent 11px, transparent 15px,
+        #050508 15px, #050508 18px,
+        transparent 18px, transparent 21px
+      );
+    }
+
+    .barcode-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.22em;
+      color: #050508;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       CRONÓGRAFO (CONTAGEM REGRESSIVA)
+       ========================================================================= */
+    .chrono-card {
+      position: relative;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 28px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    .chrono-ruler {
+      width: 100%;
+      height: 8px;
+      margin-bottom: 20px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 1px,
+        transparent 1px,
+        transparent 10px
+      );
+      mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    }
+
+    .chrono-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-tag i {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue-bright), var(--purple-bright));
+    }
+
+    .chrono-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .chrono-unit {
+      position: relative;
+      padding: 18px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      transition: transform 0.35s var(--ease), border-color 0.35s ease;
+    }
+
+    .chrono-unit:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .chrono-num {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      display: block;
+      color: var(--white);
+    }
+
+    .chrono-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: block;
+    }
+
+    .sec-progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .sec-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--purple), var(--blue-bright));
+      transition: width 0.4s var(--ease);
+    }
+
+    .live-banner {
+      display: none;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 16px 0;
+      color: var(--blue-bright);
+    }
+
+    /* =========================================================================
+       GRID DO MEIO: LOCALIZAÇÃO + VALORES DO RODÍZIO
+       ========================================================================= */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .glass-panel {
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.35s ease, transform 0.4s var(--ease);
+    }
+
+    .glass-panel:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Mini-mapa vetorial */
+    .vector-map {
+      position: relative;
+      width: 100%;
+      height: 160px;
+      border-radius: 18px;
+      background: #08080e;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+    }
+
+    .vector-map svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+
+    .vector-map:hover svg {
+      transform: scale(1.05);
+    }
+
+    .map-pin-pulse {
+      position: absolute;
+      top: 50%;
+      left: 52%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 18px var(--blue-bright);
+    }
+
+    .map-pin-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid var(--blue-bright);
+      animation: radar 2.2s ease-out infinite;
+    }
+
+    @keyframes radar {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .map-pill-overlay {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(10, 10, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.25s ease;
+    }
+
+    .vector-map:hover .map-pill-overlay {
+      background: var(--blue);
+      border-color: var(--blue-bright);
+    }
+
+    .place-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .place-addr {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Cards Informativos de Valores do Rodízio */
+    .pricing-panel {
+      justify-content: flex-start;
+    }
+
+    .pricing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .plan-card {
+      position: relative;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease), border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .plan-card:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(168, 85, 247, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .plan-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: block;
+      color: var(--white);
+    }
+
+    .plan-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: block;
+    }
+
+    .plan-price {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--blue-bright);
+      white-space: nowrap;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .plan-card-accent .plan-price {
+      color: var(--white);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.35));
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    /* =========================================================================
+       PAINEL DE CONFIRMAÇÃO FULL-WIDTH (ATÉ 08/01)
+       ========================================================================= */
+    .confirm-panel {
+      position: relative;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 28px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .confirm-panel::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--blue-bright), var(--purple));
+    }
+
+    .confirm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .deadline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .deadline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--purple-bright);
+      box-shadow: 0 0 8px var(--purple-bright);
+    }
+
+    .confirm-form-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .apple-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 16px 18px;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .apple-input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .apple-input:focus {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-wpp {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 17px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--purple) 0%, var(--blue) 100%);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-wpp::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -55deg,
+        rgba(255, 255, 255, 0.09) 0px,
+        rgba(255, 255, 255, 0.09) 8px,
+        transparent 8px,
+        transparent 20px
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .btn-wpp:hover::before {
+      opacity: 1;
+    }
+
+    .btn-wpp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.42);
+    }
+
+    .btn-wpp:active {
+      transform: scale(0.97);
+    }
+
+    .btn-wpp svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .btn-wpp:hover svg {
+      transform: translateX(3px);
+    }
+
+    .confirm-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Rodapé */
+    .footer-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 780px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 34px;
+      }
+      .hero-copy {
+        text-align: center;
+        align-items: center;
+      }
+      .hero-actions {
+        justify-content: center;
+      }
+      .mid-grid {
+        grid-template-columns: 1fr;
+      }
+      .confirm-form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        padding: 28px 16px 48px;
+      }
+      .chrono-card, .glass-panel, .confirm-panel {
+        padding: 20px;
+        border-radius: 22px;
+      }
+      .chrono-grid {
+        gap: 8px;
+      }
+      .chrono-unit {
+        padding: 14px 4px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Camadas de Listras + Vidro Canelado -->
+  <div class="bg-layers">
+    <div class="light-beam beam-1" id="beam1"></div>
+    <div class="light-beam beam-2" id="beam2"></div>
+    <div class="bg-pinstripes"></div>
+    <div class="bg-fluted"></div>
+    <div class="bg-guides"></div>
+  </div>
+
+  <!-- Faixa Listrada Cinética -->
+  <div class="top-ribbon">
+    <div class="marquee-track">
+      <div class="marquee-item">
+        <span>RHUAN • 2.2</span><span class="marquee-slash">///</span>
+        <span>16.01 • 19H30</span><span class="marquee-slash">///</span>
+        <span>BELLA ROMA • SANTOS</span><span class="marquee-slash">///</span>
+        <span>CONFIRME ATÉ 08.01</span><span class="marquee-slash">///</span>
+      </div>
+      <div class="marquee-item">
+        <span>RHUAN • 2.2</span><span class="marquee-slash">///</span>
+        <span>16.01 • 19H30</span><span class="marquee-slash">///</span>
+        <span>BELLA ROMA • SANTOS</span><span class="marquee-slash">///</span>
+        <span>CONFIRME ATÉ 08.01</span><span class="marquee-slash">///</span>
+      </div>
+      <div class="marquee-item">
+        <span>RHUAN • 2.2</span><span class="marquee-slash">///</span>
+        <span>16.01 • 19H30</span><span class="marquee-slash">///</span>
+        <span>BELLA ROMA • SANTOS</span><span class="marquee-slash">///</span>
+        <span>CONFIRME ATÉ 08.01</span><span class="marquee-slash">///</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="page">
+
+    <!-- HERO + PASSE 3D INTERATIVO -->
+    <section class="hero-grid reveal d1">
+      <div class="hero-copy">
+        <div class="edition-badge">
+          <span class="badge-dot"></span>
+          <span>VERSÃO 2.2 • SANTOS/SP</span>
+        </div>
+
+        <h1 class="hero-title">
+          Rhuan 2.2<br />
+          <span class="accent-gradient">Mais velho, zero juízo.</span>
+        </h1>
+
+        <p class="hero-desc">
+          Dia <strong>16 de janeiro às 19h30</strong> na Bella Roma. Confirme até <strong>08/01</strong> — prometo que vai valer a ida (ou pelo menos a pizza).
+        </p>
+
+        <div class="hero-actions">
+          <a href="#confirmar" class="btn-scroll-confirm">
+            <span>Confirme até 08/01</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+            </svg>
+          </a>
+          <a href="#mapa" class="btn-ghost">Ver endereço</a>
+        </div>
+      </div>
+
+      <!-- Passe 3D Interativo -->
+      <div class="pass-stage">
+        <div class="vip-pass" id="vipPass">
+          <div class="pass-stripes"></div>
+          <div class="pass-bg-lines"></div>
+          <div class="pass-glare" id="passGlare"></div>
+
+          <div class="pass-top">
+            <span class="pass-brand">BDAY PASS • 2027</span>
+            <span class="pass-chip" id="passChip">CONFIRME ATÉ 08/01</span>
+          </div>
+
+          <div class="pass-big-age">
+            <strong>22</strong>
+            <span>ANOS<br/>RHUAN</span>
+          </div>
+
+          <div class="pass-divider"></div>
+
+          <div class="pass-meta">
+            <div>
+              <span class="meta-label">DATA</span>
+              <span class="meta-value">16 de Janeiro</span>
+            </div>
+            <div>
+              <span class="meta-label">HORÁRIO</span>
+              <span class="meta-value">19h30</span>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <span class="meta-label">LOCAL</span>
+              <span class="meta-value">Bella Roma • Campo Grande, Santos</span>
+            </div>
+          </div>
+
+          <div class="barcode-wrap">
+            <div class="barcode-bars"></div>
+            <span class="barcode-code">RHUAN-22-1601-SANTOS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTAGEM REGRESSIVA -->
+    <section class="chrono-card reveal d2">
+      <div class="chrono-ruler"></div>
+
+      <div class="chrono-header">
+        <span class="section-tag"><i></i> Contagem Regressiva</span>
+        <span class="section-tag">16 DE JANEIRO • 19H30</span>
+      </div>
+
+      <div class="chrono-grid" id="chronoGrid">
+        <div class="chrono-unit">
+          <span class="chrono-num" id="days">00</span>
+          <span class="chrono-label">DIAS</span>
+        </div>
+        <div class="chrono-unit">
+          <span class="chrono-num" id="hours">00</span>
+          <span class="chrono-label">HORAS</span>
+        </div>
+        <div class="chrono-unit">
+          <span class="chrono-num" id="minutes">00</span>
+          <span class="chrono-label">MIN</span>
+        </div>
+        <div class="chrono-unit">
+          <span class="chrono-num" id="seconds">00</span>
+          <span class="chrono-label">SEG</span>
+        </div>
+      </div>
+
+      <div class="live-banner" id="liveBanner">
+        Chegou o dia! Nos vemos na Bella Roma às 19h30.
+      </div>
+
+      <div class="sec-progress-track">
+        <div class="sec-progress-fill" id="secProgress"></div>
+      </div>
+    </section>
+
+    <!-- LOCALIZAÇÃO + VALORES DO RODÍZIO -->
+    <section class="mid-grid reveal d3">
+
+      <!-- Card Mapa (Bella Roma) -->
+      <div class="glass-panel" id="mapa">
+        <span class="section-tag"><i></i> Localização</span>
+
+        <a
+          id="mapsLink"
+          href="https://www.google.com/maps/search/?api=1&query=Bella+Roma+Rua+Duque+de+Caxias+48+Campo+Grande+Santos+SP"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="vector-map"
+          title="Abrir no Google Maps"
+        >
+          <svg viewBox="0 0 400 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="180" fill="#07070D"/>
+            <rect x="20" y="18" width="76" height="44" rx="8" fill="#10101B"/>
+            <rect x="114" y="16" width="90" height="46" rx="8" fill="#10101B"/>
+            <rect x="224" y="18" width="72" height="50" rx="8" fill="#10101B"/>
+            <rect x="314" y="14" width="66" height="54" rx="8" fill="#10101B"/>
+            <rect x="24" y="82" width="72" height="74" rx="8" fill="#10101B"/>
+            <rect x="116" y="84" width="88" height="42" rx="8" fill="#121222"/>
+            <rect x="224" y="86" width="74" height="70" rx="8" fill="#10101B"/>
+            <rect x="314" y="86" width="68" height="70" rx="8" fill="#10101B"/>
+            <path d="M0 73 H400" stroke="#1E1E30" stroke-width="6"/>
+            <path d="M105 0 V180" stroke="#1E1E30" stroke-width="6"/>
+            <path d="M214 0 V180" stroke="#1E1E30" stroke-width="6"/>
+            <path d="M305 0 V180" stroke="#1A1A29" stroke-width="4"/>
+            <path d="M105 138 H214" stroke="#1A1A29" stroke-width="4"/>
+            <path d="M30 140 L105 140 L105 73 L208 73 L208 90" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="routeGrad" x1="30" y1="140" x2="208" y2="73" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7C3AED"/>
+                <stop offset="1" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div class="map-pin-pulse"></div>
+
+          <span class="map-pill-overlay">
+            <span>Abrir no Google Maps</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+            </svg>
+          </span>
+        </a>
+
+        <div>
+          <h3 class="place-title">Bella Roma</h3>
+          <p class="place-addr">Rua Duque de Caxias, 48<br />Campo Grande • Santos - SP</p>
+        </div>
+      </div>
+
+      <!-- Card Valores do Rodízio -->
+      <div class="glass-panel pricing-panel">
+        <span class="section-tag"><i></i> Valores do Rodízio</span>
+
+        <div class="pricing-list">
+          <div class="plan-card">
+            <div>
+              <span class="plan-name">Rodízio Só Pizzas</span>
+              <span class="plan-desc">Sabores salgados e doces</span>
+            </div>
+            <span class="plan-price">R$ 40,00</span>
+          </div>
+
+          <div class="plan-card plan-card-accent">
+            <div>
+              <span class="plan-name">Rodízio Tudo Incluso</span>
+              <span class="plan-desc">Rodízio completo da casa</span>
+            </div>
+            <span class="plan-price">R$ 80,00</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CONFIRMAÇÃO DE PRESENÇA (ATÉ 08/01) -->
+    <section class="confirm-panel reveal d4" id="confirmar">
+      <div class="confirm-top">
+        <span class="section-tag"><i></i> Confirme até 08/01</span>
+        <div class="deadline-pill">
+          <span class="deadline-dot"></span>
+          <span>CONFIRME ATÉ 08/01</span>
+        </div>
+      </div>
+
+      <div class="confirm-form-row">
+        <input
+          type="text"
+          id="guestName"
+          class="apple-input"
+          placeholder="Seu nome (opcional)"
+          autocomplete="name"
+        />
+
+        <button type="button" class="btn-wpp" id="btnWpp">
+          <span>Confirmar no WhatsApp</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="confirm-note">
+        Confirme até 08/01. Ao clicar, abre direto no meu WhatsApp para eu colocar seu nome na reserva.
+      </p>
+    </section>
+
+    <footer class="footer-line reveal d5">
+      <span>RHUAN • 22 ANOS</span>
+      <span>16/01 ÀS 19H30 • BELLA ROMA</span>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ⚙️ COLOQUE AQUI O SEU NÚMERO DO WHATSAPP (DDD 13 + NÚMERO):
+    // =========================================================================
+    const CONFIG = {
+      whatsappNumero: "+5513991992859", // <-- TROQUE PELO SEU NÚMERO (apenas números, ex: 5513988776655)
+      dataEventoISO: "2027-01-16T19:30:00"
+    };
+    // =========================================================================
+
+    // Contagem Regressiva
+    const targetMs = new Date(CONFIG.dataEventoISO).getTime();
+
+    function updateChrono() {
+      const now = Date.now();
+      const diff = targetMs - now;
+
+      if (diff <= 0) {
+        document.getElementById("chronoGrid").style.display = "none";
+        document.getElementById("liveBanner").style.display = "block";
+        document.getElementById("secProgress").style.width = "100%";
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = String(d).padStart(2, "0");
+      document.getElementById("hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(s).padStart(2, "0");
+
+      const secPercent = ((60 - s) / 60) * 100;
+      document.getElementById("secProgress").style.width = `${secPercent}%`;
+    }
+
+    updateChrono();
+    setInterval(updateChrono, 1000);
+
+    // Passe 3D Interativo
+    const vipPass = document.getElementById("vipPass");
+    const passGlare = document.getElementById("passGlare");
+
+    vipPass.addEventListener("mousemove", (e) => {
+      const rect = vipPass.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -10;
+      const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+
+      vipPass.style.transition = "transform 0.08s ease-out";
+      vipPass.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+
+      passGlare.style.setProperty("--gx", `${(x / rect.width) * 100}%`);
+      passGlare.style.setProperty("--gy", `${(y / rect.height) * 100}%`);
+    });
+
+    vipPass.addEventListener("mouseleave", () => {
+      vipPass.style.transition = "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)";
+      vipPass.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+    });
+
+    // Parallax nas listras de luz do fundo
+    const beam1 = document.getElementById("beam1");
+    const beam2 = document.getElementById("beam2");
+
+    window.addEventListener("mousemove", (e) => {
+      const moveX = (e.clientX / window.innerWidth - 0.5) * 24;
+      const moveY = (e.clientY / window.innerHeight - 0.5) * 18;
+      beam1.style.transform = `rotate(-18deg) translate(${moveX}px, ${moveY}px)`;
+      beam2.style.transform = `rotate(-18deg) translate(${-moveX}px, ${-moveY}px)`;
+    });
+
+    // Botão WhatsApp
+    const btnWpp = document.getElementById("btnWpp");
+    const guestInput = document.getElementById("guestName");
+    const passChip = document.getElementById("passChip");
+
+    btnWpp.addEventListener("click", () => {
+      const guestName = guestInput.value.trim();
+
+      const message = guestName
+        ? `Oii Rhuan! Aqui é ${guestName}, confirmando minha presença no seu aniversário dia 16/01 às 19h30 na Bella Roma!`
+        : `Oii Rhuan! Passando para confirmar minha presença no seu aniversário dia 16/01 às 19h30 na Bella Roma!`;
+
+      passChip.textContent = "CONFIRMADO ✓";
+      passChip.classList.add("confirmed");
+
+      const url = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
